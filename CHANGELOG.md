@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.13.1
+
+- Fix number words in a range list with a `multiplier` taking the sign of whichever range with the same bounds was matched first, so "turn the volume down by thirty" no longer raises the volume ([#325](https://github.com/OHF-Voice/hassil/pull/325), [#320](https://github.com/OHF-Voice/hassil/issues/320))
+- Keep the word boundary when retrying the word after a wildcard, so `{name} on` no longer matches the "on" inside "moon" ([#326](https://github.com/OHF-Voice/hassil/pull/326))
+- Strip punctuation from list values the same way as input text, so values with abbreviation periods ("Sgt. Pepper", "Mr. Coffee") match ([#324](https://github.com/OHF-Voice/hassil/pull/324))
+- Treat wildcard lists defined in a data block as wildcards when ordering sentences and sampling ([#327](https://github.com/OHF-Voice/hassil/pull/327))
+
 ## 3.13.0
 
 - Add `recognize_ranked`, which returns every result in the order `recognize_best` ranks them, so callers can fall back to a lower-ranked result without re-implementing the ranking
