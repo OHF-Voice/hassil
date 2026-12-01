@@ -4,6 +4,7 @@ from typing import Dict, Set, cast
 import pytest
 
 from hassil import Intents, recognize, recognize_all, recognize_best, recognize_ranked
+from hassil.errors import MissingListError
 from hassil.expression import TextChunk
 from hassil.intents import SlotList, TextSlotList
 from hassil.models import MatchEntity, UnmatchedRangeEntity, UnmatchedTextEntity
@@ -2927,6 +2928,28 @@ def test_inline_range_lists() -> None:
 
     # Range list is only created during matching
     assert not intents.slot_lists
+
+
+def test_range_like_list_name_is_missing_list() -> None:
+    """Test that a list name that only looks like a range is a missing list.
+
+    The inline range delimiter is a literal "..", so {12345:code} must not be
+    read as the range 12..5.
+    """
+    yaml_text = """
+    language: "en"
+    intents:
+      TestIntent:
+        data:
+          - sentences:
+              - "enter code {12345:code}"
+    """
+
+    with io.StringIO(yaml_text) as test_file:
+        intents = Intents.from_yaml(test_file)
+
+    with pytest.raises(MissingListError):
+        recognize("enter code 1", intents)
 
 
 def test_required_fragment_prefilter_is_sound() -> None:

@@ -202,6 +202,34 @@ def test_list_reference_outside_word():
 #     )
 
 
+def test_inline_range_not_misclassified():
+    # List names that merely resemble a range must not be treated as inline
+    # ranges. The inline-range delimiter is a literal "..", so the "." in the
+    # pattern must be escaped. Without escaping, "." matches any character and
+    # these non-range names are wrongly parsed as ranges.
+    for list_name in ("1X99:code", "12345:code"):
+        ref = ListReference(list_name=list_name)
+        assert ref.is_inline_range is False
+        assert ref.get_inline_range() is None
+
+
+def test_inline_range_still_parses():
+    # Legitimate inline ranges must keep parsing correctly.
+    assert ListReference(list_name="0..100:brightness").get_inline_range() == (
+        0,
+        100,
+        1,
+    )
+    assert ListReference(list_name="10..100,10:seconds").get_inline_range() == (
+        10,
+        100,
+        10,
+    )
+    assert ListReference(list_name="1..9:digit").get_inline_range() == (1, 9, 1)
+    for list_name in ("0..100:brightness", "10..100,10:seconds", "1..9:digit"):
+        assert ListReference(list_name=list_name).is_inline_range is True
+
+
 # -----------------------------------------------------------------------------
 
 

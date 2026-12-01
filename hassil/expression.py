@@ -8,7 +8,7 @@ from typing import Dict, FrozenSet, Iterable, Iterator, List, Optional, Set, Tup
 
 from .util import PUNCTUATION_STR, fold_case
 
-INLINE_RANGE_PATTERN = re.compile(r"^(\d+)..(\d+)(?:,(\d+))?$")
+INLINE_RANGE_PATTERN = re.compile(r"^(\d+)\.\.(\d+)(?:,(\d+))?$")
 
 _PUNCTUATION_CHARS = frozenset(PUNCTUATION_STR)
 
