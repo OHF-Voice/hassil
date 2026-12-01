@@ -162,7 +162,9 @@ def parse_expression(
     if chunk.parse_type == ParseType.LIST:
         text = _remove_escapes(chunk.text)
         list_name = _remove_delimiters(text, LIST_START, LIST_END)
-        return ListReference(list_name=list_name, is_end_of_word=is_end_of_word)
+        list_ref = ListReference(list_name=list_name, is_end_of_word=is_end_of_word)
+        _check_inline_range(list_ref, chunk)
+        return list_ref
 
     if chunk.parse_type == ParseType.RULE:
         text = _remove_escapes(chunk.text)
@@ -170,6 +172,22 @@ def parse_expression(
         return RuleReference(rule_name=rule_name)
 
     raise ParseExpressionError(chunk, metadata=metadata)
+
+
+def _check_inline_range(list_ref: ListReference, chunk: ParseChunk) -> None:
+    """Reject inline ranges ({N..M,S:slot}) that can never be valid."""
+    range_parts = list_ref.get_inline_range()
+    if range_parts is None:
+        return
+
+    start, stop, step = range_parts
+    if start > stop:
+        raise ParseError(
+            f"Inline range start ({start}) is greater than stop ({stop}) in: {chunk.text}"
+        )
+
+    if step < 1:
+        raise ParseError(f"Inline range step must be positive in: {chunk.text}")
 
 
 def parse_sentence(
