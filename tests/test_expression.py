@@ -1,5 +1,7 @@
 from unittest.mock import ANY
 
+import pytest
+
 from hassil.expression import (
     Alternative,
     ListReference,
@@ -10,7 +12,7 @@ from hassil.expression import (
     TextChunk,
 )
 from hassil.parse_expression import parse_expression, parse_sentence
-from hassil.parser import next_chunk
+from hassil.parser import ParseError, next_chunk
 
 # -----------------------------------------------------------------------------
 
@@ -211,6 +213,19 @@ def test_inline_range_not_misclassified():
         ref = ListReference(list_name=list_name)
         assert ref.is_inline_range is False
         assert ref.get_inline_range() is None
+
+
+def test_inline_range_invalid():
+    # A range that can never be valid is a parse error, not an AssertionError
+    # from RangeSlotList the first time the template is matched.
+    with pytest.raises(ParseError, match="greater than stop"):
+        parse_sentence("set {100..1:brightness}")
+
+    with pytest.raises(ParseError, match="step must be positive"):
+        parse_sentence("set {0..10,0:brightness}")
+
+    # A range of a single number is fine
+    parse_sentence("set {5..5:brightness}")
 
 
 def test_inline_range_still_parses():
