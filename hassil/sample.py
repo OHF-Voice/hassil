@@ -203,10 +203,22 @@ def sample_expression(
             yield f"{{{list_ref.list_name}}}"
             return
 
-        if (not slot_lists) or (list_ref.list_name not in slot_lists):
-            raise MissingListError(f"Missing slot list {{{list_ref.list_name}}}")
+        slot_list: SlotList
+        if slot_lists and (list_ref.list_name in slot_lists):
+            slot_list = slot_lists[list_ref.list_name]
+        else:
+            range_parts = list_ref.get_inline_range()
+            if range_parts is None:
+                raise MissingListError(f"Missing slot list {{{list_ref.list_name}}}")
 
-        slot_list = slot_lists[list_ref.list_name]
+            # Range list for {N..M:slot} pattern, as in the string matcher
+            slot_list = RangeSlotList(
+                name=list_ref.list_name,
+                start=range_parts[0],
+                stop=range_parts[1],
+                step=range_parts[2],
+            )
+
         if isinstance(slot_list, TextSlotList):
             text_list: TextSlotList = slot_list
 
