@@ -61,6 +61,15 @@ def test_list_range():
     }
 
 
+def test_list_inline_range():
+    sentence = parse_sentence("run test {1..5,2:num}")
+    assert set(sample_sentence(sentence)) == {
+        "run test 1",
+        "run test 3",
+        "run test 5",
+    }
+
+
 def test_list_range_missing_language():
     sentence = parse_sentence("run test {num}")
     num_list = RangeSlotList(name=None, start=1, stop=3, words=True)
