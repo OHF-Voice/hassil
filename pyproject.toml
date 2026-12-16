@@ -39,7 +39,7 @@ dev = [
     "tox==4.65.0",
     "types-PyYAML==6.0.12.20261122",
     "build==1.6.1",
-    "home-assistant-intents==2026.11.25",
+    "home-assistant-intents==2026.12.1",
 ]
 
 [project.urls]
