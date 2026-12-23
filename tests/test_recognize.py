@@ -2761,6 +2761,63 @@ def test_number_word_german_eszett() -> None:
             assert result.entities["brightness"].text_span == (0, len(spoken)), text
 
 
+def test_number_word_english_a_hundred() -> None:
+    """Test English number words with "a" instead of a leading "one"."""
+    yaml_text = """
+    language: "en"
+    intents:
+      SetBrightness:
+        data:
+          - sentences:
+              - "set {area} to {brightness} percent"
+      SetColorTemperature:
+        data:
+          - sentences:
+              - "set {area} to {temperature} kelvin"
+    lists:
+      area:
+        values:
+          - kitchen
+      brightness:
+        range:
+          from: 0
+          to: 100
+      temperature:
+        range:
+          from: 100
+          to: 3000
+    """
+
+    with io.StringIO(yaml_text) as test_file:
+        intents = Intents.from_yaml(test_file)
+
+    for number_word in ("one hundred", "a hundred", "A Hundred"):
+        text = f"set kitchen to {number_word} percent"
+        result = recognize(text, intents, language="en-US")
+        assert result is not None, text
+        brightness = result.entities["brightness"]
+        assert brightness.value == 100, text
+        assert brightness.text_span == (15, 15 + len(number_word)), text
+
+    for number_word, number_value in (
+        ("a hundred twenty-one", 121),
+        ("a thousand", 1000),
+        ("a thousand one hundred", 1100),
+    ):
+        text = f"set kitchen to {number_word} kelvin"
+        result = recognize(text, intents)
+        assert result is not None, text
+        assert result.entities["temperature"].value == number_value, text
+
+    # "a" only replaces a leading "one" before "hundred" or "thousand"
+    for text in (
+        "set kitchen to a percent",
+        "set kitchen to a ninety percent",
+        "set kitchen to two thousand a hundred kelvin",
+    ):
+        assert recognize(text, intents) is None, text
+
+
 def test_text_spans_after_number_word() -> None:
     """Test that text spans of slots after a range number word stay aligned.
 
