@@ -50,6 +50,10 @@ INTEGER_ANYWHERE = re.compile(r"(\s*-?[0-9]+)")
 FLOAT_ANYWHERE = re.compile(r"(\s*-?[0-9]+(?:[.,][0-9]+)?)")
 BREAK_WORDS_TABLE = str.maketrans("-_", "  ")
 
+# English number words where "one" is often spoken as "a" ("a hundred"). Only the
+# start is matched because nobody says "two thousand a hundred".
+ENGLISH_LEADING_ONE = re.compile(r"^one (?=hundred|thousand)")
+
 # Characters that end a word without a space following them.
 #
 # Languages with elision attach the article directly to the next word:
@@ -1112,7 +1116,14 @@ def _build_range_trie(language: str, range_list: RangeSlotList) -> Trie:
             # (and the only spelling used in Switzerland), so a German number
             # word such as "dreißig" is still found when the text says
             # "dreissig".
-            for variant in (words, words.replace("ß", "ss")):
+            #
+            # Similarly, unicode-rbnf only spells English 100 as "one hundred", so
+            # insert "a hundred" as well. Other languages have no such words.
+            for variant in (
+                words,
+                words.replace("ß", "ss"),
+                ENGLISH_LEADING_ONE.sub("a ", words),
+            ):
                 if variant in used_words:
                     continue
 
