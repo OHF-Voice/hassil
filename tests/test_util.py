@@ -64,6 +64,14 @@ def test_normalize_for_matching_apostrophes():
     assert normalize_for_matching("ciao, come va?").text == "ciao come va"
 
 
+def test_remove_non_latin_punctuation():
+    """Sentence ends, commas and semicolons of other scripts are removed."""
+    assert remove_punctuation("लाइट चालू करो।") == "लाइट चालू करो"
+    assert remove_punctuation("لائٹ بند کرو۔") == "لائٹ بند کرو"
+    assert remove_punctuation("միացրու լույսը։") == "միացրու լույսը"
+    assert remove_punctuation("مرحبا، كيف حالك؛ شكرا") == "مرحبا كيف حالك شكرا"
+
+
 def test_remove_dashes():
     """Speech-to-text engines sometimes append a dash to the transcript."""
     assert remove_punctuation("we are going to bed—") == "we are going to bed"
