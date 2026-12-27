@@ -18,6 +18,13 @@ _SCRIPT_ALIASES = {
     "zh_tw": "zh_Hant",
 }
 
+# Languages whose rules CLDR keeps in a parent locale (parentLocales).
+# unicode-rbnf ships an empty rules file for these, so the parent is used
+# instead: Norwegian Bokmål (nb) uses the rules of "no".
+_PARENT_LANGUAGES = {
+    "nb": "no",
+}
+
 
 def _candidate_languages(language: str) -> Iterable[str]:
     """Generate language codes to try, from most to least specific."""
@@ -37,6 +44,10 @@ def _candidate_languages(language: str) -> Iterable[str]:
     if family != normalized:
         yield family
 
+    parent = _PARENT_LANGUAGES.get(family.lower())
+    if parent is not None:
+        yield parent
+
 
 def get_rbnf_engine(language: str) -> RbnfEngine:
     """Get a number formatting engine for a language.
@@ -53,6 +64,11 @@ def get_rbnf_engine(language: str) -> RbnfEngine:
             engine = RbnfEngine.for_language(candidate)
         except ValueError as err:
             last_error = err
+            continue
+
+        if not engine.rulesets:
+            # Empty rules file, so try the next candidate
+            last_error = ValueError(f"{candidate} has no number rules")
             continue
 
         _ENGINE_CACHE[language] = engine
