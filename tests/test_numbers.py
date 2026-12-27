@@ -56,3 +56,14 @@ def test_unsupported_language() -> None:
 def test_engine_is_cached() -> None:
     """Test that repeated lookups return the same engine."""
     assert get_rbnf_engine("zh-TW") is get_rbnf_engine("zh-TW")
+
+
+@pytest.mark.parametrize("language", ["nb", "nb-NO"])
+def test_norwegian_bokmal(language: str) -> None:
+    """Test that Norwegian Bokmål gets the Norwegian number rules.
+
+    unicode-rbnf ships an empty nb.xml, because CLDR keeps the Bokmål rules in
+    its parent locale "no".
+    """
+    assert _words(language, 50) == _words("no", 50)
+    assert "femti" in _words(language, 50)

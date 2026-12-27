@@ -2761,6 +2761,36 @@ def test_number_word_german_eszett() -> None:
             assert result.entities["brightness"].text_span == (0, len(spoken)), text
 
 
+def test_number_word_norwegian_bokmal() -> None:
+    """Test number words in Norwegian Bokmål (nb), as Home Assistant uses it.
+
+    CLDR keeps the Bokmål number rules in the parent locale "no", so the rules
+    file for "nb" itself is empty. Digits always matched, but number words
+    never did.
+    """
+    yaml_text = """
+    language: "nb"
+    intents:
+      SetBrightness:
+        data:
+          - sentences:
+              - "sett lysstyrken til {brightness} prosent"
+    lists:
+      brightness:
+        range:
+          from: 0
+          to: 100
+    """
+
+    with io.StringIO(yaml_text) as test_file:
+        intents = Intents.from_yaml(test_file)
+
+    for text in ("sett lysstyrken til 50 prosent", "sett lysstyrken til femti prosent"):
+        result = recognize(text, intents)
+        assert result is not None, text
+        assert result.entities["brightness"].value == 50, text
+
+
 def test_text_spans_after_number_word() -> None:
     """Test that text spans of slots after a range number word stay aligned.
 
