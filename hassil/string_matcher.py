@@ -50,6 +50,11 @@ INTEGER_ANYWHERE = re.compile(r"(\s*-?[0-9]+)")
 FLOAT_ANYWHERE = re.compile(r"(\s*-?[0-9]+(?:[.,][0-9]+)?)")
 BREAK_WORDS_TABLE = str.maketrans("-_", "  ")
 
+# Optional "ein" in German number words ("hundert" for "einhundert"). Only the
+# start of a word is matched: dropping "ein" inside "einhunderteintausend"
+# (101000) would turn it into "hunderttausend" (100000).
+GERMAN_OPTIONAL_ONE = re.compile(r"\bein(?=hundert|tausend)")
+
 # Characters that end a word without a space following them.
 #
 # Languages with elision attach the article directly to the next word:
@@ -1105,7 +1110,12 @@ def _build_range_trie(language: str, range_list: RangeSlotList) -> Trie:
         format_result = engine.format_number(word_number)
         used_words = set()
 
-        for words in format_result.text_by_ruleset.values():
+        # unicode-rbnf only spells German 100 as "einhundert", so insert the more
+        # common "hundert" as well. Words in other languages are left unchanged.
+        number_words = list(format_result.text_by_ruleset.values())
+        number_words += [GERMAN_OPTIONAL_ONE.sub("", words) for words in number_words]
+
+        for words in number_words:
             # The trie folds case with str.lower to keep match positions aligned
             # with the input, so unlike str.casefold it leaves "ß" alone. Insert
             # an "ss" spelling as well, which is the standard substitute for "ß"

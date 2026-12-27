@@ -2761,6 +2761,68 @@ def test_number_word_german_eszett() -> None:
             assert result.entities["brightness"].text_span == (0, len(spoken)), text
 
 
+def test_number_word_german_optional_one() -> None:
+    """Test German number words without the leading "ein" ("hundert")."""
+    yaml_text = """
+    language: "de"
+    intents:
+      SetBrightness:
+        data:
+          - sentences:
+              - "stelle {area} auf {brightness} prozent"
+      SetNumber:
+        data:
+          - sentences:
+              - "setze {area} auf {number}"
+              - "setze {area} auf {large_number:number} lux"
+    lists:
+      area:
+        values:
+          - küche
+      brightness:
+        range:
+          from: 0
+          to: 100
+      number:
+        range:
+          from: -100
+          to: 1100
+          step: 10
+      large_number:
+        range:
+          from: 1000
+          to: 101000
+          step: 1000
+    """
+
+    with io.StringIO(yaml_text) as test_file:
+        intents = Intents.from_yaml(test_file)
+
+    for number_word in ("einhundert", "hundert", "Hundert"):
+        text = f"stelle küche auf {number_word} prozent"
+        result = recognize(text, intents, language="de-DE")
+        assert result is not None, text
+        brightness = result.entities["brightness"]
+        assert brightness.value == 100, text
+        assert brightness.text_span == (17, 17 + len(number_word)), text
+
+    for number_word, number_value in (
+        ("minus hundert", -100),
+        ("hundertzwanzig", 120),
+        ("hundertdreißig", 130),
+        ("hundertdreissig", 130),
+        ("zweihundert", 200),
+        ("tausend", 1000),
+        ("tausendeinhundert", 1100),
+        ("einundzwanzigtausend lux", 21000),
+        ("hunderttausend lux", 100000),
+        ("hunderteintausend lux", 101000),
+    ):
+        text = f"setze küche auf {number_word}"
+        results = list(recognize_all(text, intents))
+        assert [r.entities["number"].value for r in results] == [number_value], text
+
+
 def test_text_spans_after_number_word() -> None:
     """Test that text spans of slots after a range number word stay aligned.
 
