@@ -67,6 +67,8 @@ def test_normalize_for_matching_apostrophes():
 def test_remove_non_latin_punctuation():
     """Sentence ends, commas and semicolons of other scripts are removed."""
     assert remove_punctuation("लाइट चालू करो।") == "लाइट चालू करो"
+    assert remove_punctuation("ਲਾਈਟ ਚਾਲੂ ਕਰੋ।") == "ਲਾਈਟ ਚਾਲੂ ਕਰੋ"
+    assert remove_punctuation("ਲਾਈਟ ਚਾਲੂ ਕਰੋ॥") == "ਲਾਈਟ ਚਾਲੂ ਕਰੋ"
     assert remove_punctuation("لائٹ بند کرو۔") == "لائٹ بند کرو"
     assert remove_punctuation("միացրու լույսը։") == "միացրու լույսը"
     assert remove_punctuation("مرحبا، كيف حالك؛ شكرا") == "مرحبا كيف حالك شكرا"

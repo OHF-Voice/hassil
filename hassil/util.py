@@ -37,9 +37,9 @@ TEMPLATE_SYNTAX = re.compile(r".*[(){}<>\[\]|@].*")
 # negative numbers ("-5 degrees").
 DASH_STR = "—–―"
 
-# Danda (ends a sentence in Hindi, Bengali and Nepali), Urdu full stop, Armenian
-# full stop, Arabic comma and Arabic semicolon.
-NON_LATIN_STR = "।۔։،؛"
+# Danda and double danda (end a sentence in Hindi, Bengali, Nepali and Punjabi),
+# Urdu full stop, Armenian full stop, Arabic comma and Arabic semicolon.
+NON_LATIN_STR = "।॥۔։،؛"
 
 PUNCTUATION_STR_NO_PERIOD = f"。,，?¿？؟!¡！;；:：’…{DASH_STR}{NON_LATIN_STR}"
 PUNCTUATION_PATTERN_NO_PERIOD = rf"[{re.escape(PUNCTUATION_STR_NO_PERIOD)}]+"
